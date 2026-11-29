@@ -140,3 +140,4 @@ EVALUATION_QUERIES_FILE = EVALUATION_DIR / "queries.json"               # querie
 EVALUATION_EXTERNAL_FILE = EVALUATION_DIR / "external_results.tsv"      # results of Google and a-z-animals search, written by hand
 EVALUATION_RESULTS_FILE = EVALUATION_DIR / "results.txt"                # output of the evaluation, text tables for the wiki
 EVALUATION_TOP_K = 10
+EVALUATION_EXAMPLE_QUERY = "Q10"        # precision and recall after every result are shown for this query

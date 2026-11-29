@@ -1,6 +1,5 @@
 import unittest
 
-from modules.evaluation import precision_at, recall_at, reciprocal_rank, url_to_slug
 from modules.lucene_indexer import lifespan, number_fields, split_values, text_fields
 from modules.lucene_search import DOUBLE_OPERATOR_REGEX, LOOSE_OPERATOR_REGEX, RANGE_REGEX
 from modules.lucene_utils import KEYWORD_FIELDS, NAME_FIELDS
@@ -106,23 +105,3 @@ class TestQueryRegex(unittest.TestCase):
         self.assertEqual(DOUBLE_OPERATOR_REGEX.sub(r"\1", text), "class:aves AND status:cr")
         self.assertEqual(LOOSE_OPERATOR_REGEX.sub(" ", "class:aves AND ").strip(), "class:aves")
         self.assertEqual(LOOSE_OPERATOR_REGEX.sub(" ", " AND status:cr").strip(), "status:cr")
-
-
-
-
-
-class TestEvaluationMetrics(unittest.TestCase):
-
-    def test_metrics(self):
-        results = ["fox", "arctic-fox", "wolf", "red-fox", "lynx"]
-        relevant = {"arctic-fox", "red-fox", "fennec-fox"}
-        self.assertAlmostEqual(precision_at(results, relevant, 5), 2 / 5)
-        self.assertAlmostEqual(precision_at(results, relevant, 10), 2 / 10)       # missing results count as not relevant
-        self.assertAlmostEqual(recall_at(results, relevant, 10), 2 / 3)
-        self.assertAlmostEqual(reciprocal_rank(results, relevant), 1 / 2)
-        self.assertEqual(reciprocal_rank(["wolf"], relevant), 0.0)
-
-    def test_url_to_slug(self):
-        self.assertEqual(url_to_slug("https://a-z-animals.com/animals/arctic-fox/"), "arctic-fox")
-        self.assertEqual(url_to_slug("https://a-z-animals.com/animals/arctic-fox/pictures/"), "arctic-fox")
-        self.assertEqual(url_to_slug("https://a-z-animals.com/blog/foxes/"), "https://a-z-animals.com/blog/foxes/")

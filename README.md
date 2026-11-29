@@ -84,12 +84,13 @@ modules/
   spark_join.py                                  full outer join zvierat s Wikipédiou, spojenie polí a konflikty
   lucene_utils.py, lucene_indexer.py             schéma a tvorba indexu PyLucene
   lucene_search.py                               vyhľadávanie v PyLucene
-  evaluation.py                                  evaluácia (P@5, P@10, R@10, RR)
+  evaluation.py                                  evaluácia (P@k, R@10, F1, MRR, MAP, 11-bodová presnosť, confusion matrix, pooling)
 tests/
   test_extractor.py, expected.json, unit_test_pages.zip    testy extraktora (1. časť)
   test_wiki_extractor.py, wiki_test_pages.xml.bz2          testy wiki extraktora na 9 stránkach z dumpu, taxonomické šablóny
   test_join.py                                             testy joinu, spojenia polí, konfliktov a full outer joinu
-  test_lucene_helpers.py                                   testy jednotných polí indexu, regexov dopytu a metrík
+  test_lucene_helpers.py                                   testy jednotných polí indexu a regexov dopytu
+  test_evaluation.py                                       testy metrík evaluácie na príkladoch z prednášky Hodnotenie úspešnosti
 evaluation/
   queries.json              11 dopytov a ručne určené relevantné zvieratá
   external_results.tsv      výsledky z Google a z vyhľadávania na a-z-animals (zapísané ručne)
@@ -98,6 +99,15 @@ evaluation/
 
 ## Evaluácia
 
-`evaluation/queries.json` obsahuje 11 dopytov. Každý má textovú podobu (rovnakú pre všetky systémy), voliteľne dopyt s poľami pre Lucene a zoznam relevantných zvierat. Položka 26 spustí dopyty v starom indexe (spread / standard) a v Lucene, načíta výsledky Google a a-z-animals z `external_results.tsv` a vypočíta P@5, P@10, R@10 a RR. Výsledok uloží do `evaluation/results.txt`.
+`evaluation/queries.json` obsahuje 11 dopytov. Každý má textovú podobu (rovnakú pre všetky systémy), voliteľne dopyt s poľami pre Lucene a zoznam relevantných zvierat. Položka 26 spustí dopyty v starom indexe (spread / standard) a v Lucene, načíta výsledky Google a a-z-animals z `external_results.tsv` a vypočíta metriky z top 10 výsledkov:
+
+  * P@5, P@10, R@10 a F1@10 (harmonický priemer P@10 a R@10),
+  * MRR (priemer 1 / poradie prvého relevantného výsledku) a MAP (priemer presností pri relevantných výsledkoch),
+  * interpolovanú presnosť na 11 úrovniach pokrytia (0,0 až 1,0) a 11-bodovú priemernú presnosť P11,
+  * confusion matrix (TP, FP, FN, TN), accuracy, specificity, fall-out a balanced accuracy voči kolekcii 2 766 zvierat,
+  * pooling (koľko relevantných zvierat je v top 10 aspoň jedného systému),
+  * čas dopytu a veľkosť indexu.
+
+Výsledok uloží do `evaluation/results.txt` ako textové tabuľky aj ako tabuľky pre DokuWiki.
 
 Google a vyhľadávanie na a-z-animals sa nedajú spúšťať z programu, preto sú ich výsledky v súbore. Pri Google je dopyt `site:a-z-animals.com/animals/ <dopyt>`, pri a-z-animals vyhľadávacie pole stránky. Z oboch sa berú len profily zvierat z prvej strany výsledkov (články a zoznamy sa vynechajú), aby sa porovnávali rovnaké dokumenty ako v mojom indexe.

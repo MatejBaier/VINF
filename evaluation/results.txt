@@ -1,11 +1,27 @@
-Summary (average over 11 queries, top 10)
- System           P@5   P@10  R@10  RR    Time (ms)
- ---------------  ----  ----  ----  ----  ---------
- old index        0.47  0.31  0.73  0.85  1.0
- Lucene           0.44  0.34  0.71  0.86  1.6
- Lucene + fields  0.56  0.42  0.76  0.95  1.6
- Google           0.44  0.24  0.68  0.80  -
- a-z-animals      0.24  0.13  0.47  0.67  -
+Summary (average over 11 queries, top 10, MRR = mean of RR, MAP = mean of AP)
+ System           P@5   P@10  R@10  F1@10  MRR   MAP   P11
+ ---------------  ----  ----  ----  -----  ----  ----  ----
+ old index        0.47  0.31  0.73  0.35   0.85  0.61  0.61
+ Lucene           0.44  0.34  0.71  0.36   0.86  0.62  0.62
+ Lucene + fields  0.56  0.42  0.76  0.41   0.95  0.71  0.71
+ Google           0.44  0.24  0.68  0.30   0.80  0.63  0.64
+ a-z-animals      0.24  0.13  0.47  0.16   0.67  0.35  0.36
+
+Interpolated precision at 11 recall levels (average over 11 queries, P11 = 11-point average precision)
+ Recall  old index  Lucene  Lucene + fields  Google  a-z-animals
+ ------  ---------  ------  ---------------  ------  -----------
+ 0.0     0.85       0.86    0.95             0.85    0.67
+ 0.1     0.85       0.83    0.94             0.75    0.55
+ 0.2     0.80       0.79    0.93             0.75    0.44
+ 0.3     0.73       0.78    0.85             0.75    0.35
+ 0.4     0.71       0.65    0.73             0.70    0.35
+ 0.5     0.69       0.65    0.73             0.64    0.35
+ 0.6     0.56       0.48    0.61             0.59    0.25
+ 0.7     0.42       0.48    0.60             0.50    0.25
+ 0.8     0.42       0.48    0.60             0.50    0.25
+ 0.9     0.34       0.42    0.45             0.50    0.25
+ 1.0     0.34       0.42    0.45             0.50    0.25
+ P11     0.61       0.62    0.71             0.64    0.36
 
 P@10 per query
  Query                                  Relevant  old index  Lucene  Lucene + fields  Google  a-z-animals
@@ -22,6 +38,21 @@ P@10 per query
  Q10 critically endangered bird         6         0.40       0.30    0.50             0.40    0.10
  Q11 dog breed from slovakia            2         0.20       0.20    0.20             0.20    0.20
 
+AP (average precision) per query
+ Query                                  Relevant  old index  Lucene  Lucene + fields  Google  a-z-animals
+ -------------------------------------  --------  ---------  ------  ---------------  ------  -----------
+ Q1 arctic fox                          1         1.00       1.00    1.00             1.00    1.00
+ Q2 Phoca rosmarus                      1         0.33       1.00    1.00             1.00    0.33
+ Q3 largest land snail                  1         1.00       1.00    1.00             1.00    1.00
+ Q4 fastest land animal                 2         0.70       0.08    0.25             0.75    0.50
+ Q5 glowing deep sea creature           12        0.55       0.50    0.51             0.29    0.25
+ Q6 smartest animal uses tools          25        0.25       0.33    0.36             0.08    0.04
+ Q7 large carnivore slovakia mountains  6         0.67       0.66    0.64             0.14    0.17
+ Q8 venomous suitable pet               36        0.00       0.01    0.19             0.00    0.02
+ Q9 slovakia extinct animals            6         0.81       1.00    1.00             1.00    0.00
+ Q10 critically endangered bird         6         0.42       0.35    0.83             0.67    0.04
+ Q11 dog breed from slovakia            2         1.00       0.83    1.00             1.00    0.45
+
 RR (1 / rank of the first relevant result) per query
  Query                                  Relevant  old index  Lucene  Lucene + fields  Google  a-z-animals
  -------------------------------------  --------  ---------  ------  ---------------  ------  -----------
@@ -36,6 +67,77 @@ RR (1 / rank of the first relevant result) per query
  Q9 slovakia extinct animals            6         1.00       1.00    1.00             1.00    0.00
  Q10 critically endangered bird         6         1.00       1.00    1.00             1.00    0.25
  Q11 dog breed from slovakia            2         1.00       1.00    1.00             1.00    0.50
+
+Example Q10 (critically endangered bird, 6 relevant): precision and recall after every result (* = relevant)
+ Rank  old index                 P     R     Lucene + fields           P     R
+ ----  ------------------------  ----  ----  ------------------------  ----  ----
+ 1     *ivory-billed-woodpecker  1.00  0.17  *california-condor        1.00  0.17
+ 2     golden-lancehead          0.50  0.17  *kakapo                   1.00  0.33
+ 3     *california-condor        0.67  0.33  *ivory-billed-woodpecker  1.00  0.50
+ 4     myna-bird                 0.50  0.33  *red-headed-vulture       1.00  0.67
+ 5     pied-tamarin              0.40  0.33  *hawaiian-crow            1.00  0.83
+ 6     mockingbird               0.33  0.33
+ 7     *kakapo                   0.43  0.50
+ 8     griffon-vulture           0.38  0.50
+ 9     ibis                      0.33  0.50
+ 10    *red-headed-vulture       0.40  0.67
+
+Example Q10: interpolated precision at 11 recall levels
+ Recall  old index  Lucene  Lucene + fields  Google  a-z-animals
+ ------  ---------  ------  ---------------  ------  -----------
+ 0.0     1.00       1.00    1.00             1.00    0.25
+ 0.1     1.00       1.00    1.00             1.00    0.25
+ 0.2     0.67       0.67    1.00             1.00    0.00
+ 0.3     0.67       0.67    1.00             1.00    0.00
+ 0.4     0.43       0.43    1.00             1.00    0.00
+ 0.5     0.43       0.43    1.00             1.00    0.00
+ 0.6     0.40       0.00    1.00             1.00    0.00
+ 0.7     0.00       0.00    1.00             0.00    0.00
+ 0.8     0.00       0.00    1.00             0.00    0.00
+ 0.9     0.00       0.00    0.00             0.00    0.00
+ 1.0     0.00       0.00    0.00             0.00    0.00
+ P11     0.42       0.38    0.82             0.64    0.05
+
+Confusion matrix of the top 10 (collection of 2766 animals, average over 11 queries)
+ System           TP   FP   FN   TN      Accuracy  Specificity  Fall-out  BACC
+ ---------------  ---  ---  ---  ------  --------  -----------  --------  -----
+ old index        3.1  6.3  5.8  2750.8  0.996     0.998        0.002     0.864
+ Lucene           3.4  6.1  5.5  2751.0  0.996     0.998        0.002     0.854
+ Lucene + fields  4.2  3.3  4.7  2753.8  0.997     0.999        0.001     0.878
+ Google           2.4  2.2  6.5  2754.9  0.997     0.999        0.001     0.840
+ a-z-animals      1.3  4.2  7.6  2752.9  0.996     0.998        0.002     0.735
+ no results       0.0  0.0  8.9  2757.1  0.997     1.000        0.000     0.500
+
+Pooling (top 10 of 5 systems)
+ Query                                  Returned  Pool  Relevant  Relevant in pool  Missed by pool
+ -------------------------------------  --------  ----  --------  ----------------  --------------
+ Q1 arctic fox                          35        14    1         1                 0
+ Q2 Phoca rosmarus                      20        7     1         1                 0
+ Q3 largest land snail                  38        17    1         1                 0
+ Q4 fastest land animal                 28        18    2         2                 0
+ Q5 glowing deep sea creature           42        22    12        10                2
+ Q6 smartest animal uses tools          33        18    25        14                11
+ Q7 large carnivore slovakia mountains  45        27    6         6                 0
+ Q8 venomous suitable pet               43        34    36        9                 27
+ Q9 slovakia extinct animals            41        22    6         6                 0
+ Q10 critically endangered bird         33        17    6         5                 1
+ Q11 dog breed from slovakia            41        28    2         2                 0
+ Total                                  399       224   98        57                41
+
+ System           R@10 (all relevant)  R@10 (relevant in pool)
+ ---------------  -------------------  -----------------------
+ old index        0.73                 0.77
+ Lucene           0.71                 0.76
+ Lucene + fields  0.76                 0.87
+ Google           0.68                 0.71
+ a-z-animals      0.47                 0.50
+
+Time and space
+ System           Documents in index  Index size (MB)  Time per query (ms)
+ ---------------  ------------------  ---------------  -------------------
+ old index        2766                17.31            1.0
+ Lucene           380897              78.82            2.6
+ Lucene + fields  380897              78.82            2.2
 
 Top 5 per query (* = relevant)
 
@@ -163,13 +265,28 @@ Q11: Dog breeds from Slovakia
 
 ===== DokuWiki tables =====
 
-Summary (average over 11 queries, top 10)
-^ System ^ P@5 ^ P@10 ^ R@10 ^ RR ^ Time (ms) ^
-| old index | 0.47 | 0.31 | 0.73 | 0.85 | 1.0 |
-| Lucene | 0.44 | 0.34 | 0.71 | 0.86 | 1.6 |
-| Lucene + fields | 0.56 | 0.42 | 0.76 | 0.95 | 1.6 |
-| Google | 0.44 | 0.24 | 0.68 | 0.80 | - |
-| a-z-animals | 0.24 | 0.13 | 0.47 | 0.67 | - |
+Summary (average over 11 queries, top 10, MRR = mean of RR, MAP = mean of AP)
+^ System ^ P@5 ^ P@10 ^ R@10 ^ F1@10 ^ MRR ^ MAP ^ P11 ^
+| old index | 0.47 | 0.31 | 0.73 | 0.35 | 0.85 | 0.61 | 0.61 |
+| Lucene | 0.44 | 0.34 | 0.71 | 0.36 | 0.86 | 0.62 | 0.62 |
+| Lucene + fields | 0.56 | 0.42 | 0.76 | 0.41 | 0.95 | 0.71 | 0.71 |
+| Google | 0.44 | 0.24 | 0.68 | 0.30 | 0.80 | 0.63 | 0.64 |
+| a-z-animals | 0.24 | 0.13 | 0.47 | 0.16 | 0.67 | 0.35 | 0.36 |
+
+Interpolated precision at 11 recall levels (average over 11 queries, P11 = 11-point average precision)
+^ Recall ^ old index ^ Lucene ^ Lucene + fields ^ Google ^ a-z-animals ^
+| 0.0 | 0.85 | 0.86 | 0.95 | 0.85 | 0.67 |
+| 0.1 | 0.85 | 0.83 | 0.94 | 0.75 | 0.55 |
+| 0.2 | 0.80 | 0.79 | 0.93 | 0.75 | 0.44 |
+| 0.3 | 0.73 | 0.78 | 0.85 | 0.75 | 0.35 |
+| 0.4 | 0.71 | 0.65 | 0.73 | 0.70 | 0.35 |
+| 0.5 | 0.69 | 0.65 | 0.73 | 0.64 | 0.35 |
+| 0.6 | 0.56 | 0.48 | 0.61 | 0.59 | 0.25 |
+| 0.7 | 0.42 | 0.48 | 0.60 | 0.50 | 0.25 |
+| 0.8 | 0.42 | 0.48 | 0.60 | 0.50 | 0.25 |
+| 0.9 | 0.34 | 0.42 | 0.45 | 0.50 | 0.25 |
+| 1.0 | 0.34 | 0.42 | 0.45 | 0.50 | 0.25 |
+| P11 | 0.61 | 0.62 | 0.71 | 0.64 | 0.36 |
 
 P@10 per query
 ^ Query ^ Relevant ^ old index ^ Lucene ^ Lucene + fields ^ Google ^ a-z-animals ^
@@ -185,6 +302,20 @@ P@10 per query
 | Q10 critically endangered bird | 6 | 0.40 | 0.30 | 0.50 | 0.40 | 0.10 |
 | Q11 dog breed from slovakia | 2 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 |
 
+AP (average precision) per query
+^ Query ^ Relevant ^ old index ^ Lucene ^ Lucene + fields ^ Google ^ a-z-animals ^
+| Q1 arctic fox | 1 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Q2 Phoca rosmarus | 1 | 0.33 | 1.00 | 1.00 | 1.00 | 0.33 |
+| Q3 largest land snail | 1 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| Q4 fastest land animal | 2 | 0.70 | 0.08 | 0.25 | 0.75 | 0.50 |
+| Q5 glowing deep sea creature | 12 | 0.55 | 0.50 | 0.51 | 0.29 | 0.25 |
+| Q6 smartest animal uses tools | 25 | 0.25 | 0.33 | 0.36 | 0.08 | 0.04 |
+| Q7 large carnivore slovakia mountains | 6 | 0.67 | 0.66 | 0.64 | 0.14 | 0.17 |
+| Q8 venomous suitable pet | 36 | 0.00 | 0.01 | 0.19 | 0.00 | 0.02 |
+| Q9 slovakia extinct animals | 6 | 0.81 | 1.00 | 1.00 | 1.00 | 0.00 |
+| Q10 critically endangered bird | 6 | 0.42 | 0.35 | 0.83 | 0.67 | 0.04 |
+| Q11 dog breed from slovakia | 2 | 1.00 | 0.83 | 1.00 | 1.00 | 0.45 |
+
 RR (1 / rank of the first relevant result) per query
 ^ Query ^ Relevant ^ old index ^ Lucene ^ Lucene + fields ^ Google ^ a-z-animals ^
 | Q1 arctic fox | 1 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
@@ -198,6 +329,71 @@ RR (1 / rank of the first relevant result) per query
 | Q9 slovakia extinct animals | 6 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
 | Q10 critically endangered bird | 6 | 1.00 | 1.00 | 1.00 | 1.00 | 0.25 |
 | Q11 dog breed from slovakia | 2 | 1.00 | 1.00 | 1.00 | 1.00 | 0.50 |
+
+Example Q10 (critically endangered bird, 6 relevant): precision and recall after every result (* = relevant)
+^ Rank ^ old index ^ P ^ R ^ Lucene + fields ^ P ^ R ^
+| 1 | **ivory-billed-woodpecker** | 1.00 | 0.17 | **california-condor** | 1.00 | 0.17 |
+| 2 | golden-lancehead | 0.50 | 0.17 | **kakapo** | 1.00 | 0.33 |
+| 3 | **california-condor** | 0.67 | 0.33 | **ivory-billed-woodpecker** | 1.00 | 0.50 |
+| 4 | myna-bird | 0.50 | 0.33 | **red-headed-vulture** | 1.00 | 0.67 |
+| 5 | pied-tamarin | 0.40 | 0.33 | **hawaiian-crow** | 1.00 | 0.83 |
+| 6 | mockingbird | 0.33 | 0.33 |  |  |  |
+| 7 | **kakapo** | 0.43 | 0.50 |  |  |  |
+| 8 | griffon-vulture | 0.38 | 0.50 |  |  |  |
+| 9 | ibis | 0.33 | 0.50 |  |  |  |
+| 10 | **red-headed-vulture** | 0.40 | 0.67 |  |  |  |
+
+Example Q10: interpolated precision at 11 recall levels
+^ Recall ^ old index ^ Lucene ^ Lucene + fields ^ Google ^ a-z-animals ^
+| 0.0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.25 |
+| 0.1 | 1.00 | 1.00 | 1.00 | 1.00 | 0.25 |
+| 0.2 | 0.67 | 0.67 | 1.00 | 1.00 | 0.00 |
+| 0.3 | 0.67 | 0.67 | 1.00 | 1.00 | 0.00 |
+| 0.4 | 0.43 | 0.43 | 1.00 | 1.00 | 0.00 |
+| 0.5 | 0.43 | 0.43 | 1.00 | 1.00 | 0.00 |
+| 0.6 | 0.40 | 0.00 | 1.00 | 1.00 | 0.00 |
+| 0.7 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| 0.8 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| 0.9 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 1.0 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| P11 | 0.42 | 0.38 | 0.82 | 0.64 | 0.05 |
+
+Confusion matrix of the top 10 (collection of 2766 animals, average over 11 queries)
+^ System ^ TP ^ FP ^ FN ^ TN ^ Accuracy ^ Specificity ^ Fall-out ^ BACC ^
+| old index | 3.1 | 6.3 | 5.8 | 2750.8 | 0.996 | 0.998 | 0.002 | 0.864 |
+| Lucene | 3.4 | 6.1 | 5.5 | 2751.0 | 0.996 | 0.998 | 0.002 | 0.854 |
+| Lucene + fields | 4.2 | 3.3 | 4.7 | 2753.8 | 0.997 | 0.999 | 0.001 | 0.878 |
+| Google | 2.4 | 2.2 | 6.5 | 2754.9 | 0.997 | 0.999 | 0.001 | 0.840 |
+| a-z-animals | 1.3 | 4.2 | 7.6 | 2752.9 | 0.996 | 0.998 | 0.002 | 0.735 |
+| no results | 0.0 | 0.0 | 8.9 | 2757.1 | 0.997 | 1.000 | 0.000 | 0.500 |
+
+Pooling (top 10 of 5 systems)
+^ Query ^ Returned ^ Pool ^ Relevant ^ Relevant in pool ^ Missed by pool ^
+| Q1 arctic fox | 35 | 14 | 1 | 1 | 0 |
+| Q2 Phoca rosmarus | 20 | 7 | 1 | 1 | 0 |
+| Q3 largest land snail | 38 | 17 | 1 | 1 | 0 |
+| Q4 fastest land animal | 28 | 18 | 2 | 2 | 0 |
+| Q5 glowing deep sea creature | 42 | 22 | 12 | 10 | 2 |
+| Q6 smartest animal uses tools | 33 | 18 | 25 | 14 | 11 |
+| Q7 large carnivore slovakia mountains | 45 | 27 | 6 | 6 | 0 |
+| Q8 venomous suitable pet | 43 | 34 | 36 | 9 | 27 |
+| Q9 slovakia extinct animals | 41 | 22 | 6 | 6 | 0 |
+| Q10 critically endangered bird | 33 | 17 | 6 | 5 | 1 |
+| Q11 dog breed from slovakia | 41 | 28 | 2 | 2 | 0 |
+| Total | 399 | 224 | 98 | 57 | 41 |
+
+^ System ^ R@10 (all relevant) ^ R@10 (relevant in pool) ^
+| old index | 0.73 | 0.77 |
+| Lucene | 0.71 | 0.76 |
+| Lucene + fields | 0.76 | 0.87 |
+| Google | 0.68 | 0.71 |
+| a-z-animals | 0.47 | 0.50 |
+
+Time and space
+^ System ^ Documents in index ^ Index size (MB) ^ Time per query (ms) ^
+| old index | 2766 | 17.31 | 1.0 |
+| Lucene | 380897 | 78.82 | 2.6 |
+| Lucene + fields | 380897 | 78.82 | 2.2 |
 
 Top 5 per query (* = relevant)
 

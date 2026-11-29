@@ -137,7 +137,7 @@ def evaluation_run():
 
 def part2_tests():
     import unittest
-    tests = unittest.defaultTestLoader.loadTestsFromNames(["tests.test_wiki_extractor", "tests.test_join", "tests.test_lucene_helpers"])
+    tests = unittest.defaultTestLoader.loadTestsFromNames(["tests.test_wiki_extractor", "tests.test_join", "tests.test_lucene_helpers", "tests.test_evaluation"])
     unittest.TextTestRunner(verbosity=2).run(tests)
 
 
@@ -174,7 +174,7 @@ MENU = [
     ("25", "Lucene - compare old vs new index", lucene_compare),
     (None, "", None),
     ("26", "Evaluation - old index vs Lucene vs Google / a-z", evaluation_run),
-    ("27", "Unit tests - wiki extractor, join, Lucene helpers", part2_tests),
+    ("27", "Unit tests - wiki extractor, join, Lucene helpers, evaluation", part2_tests),
 ]
 
 HANDLERS = {}
